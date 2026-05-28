@@ -1,5 +1,6 @@
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 no-print-padding">
+  <CalculadoraCIV v-if="isCIV" />
+  <div v-else class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 no-print-padding">
 
     <!-- ── Parâmetros (oculto na impressão) ── -->
     <div class="no-print space-y-5">
@@ -898,6 +899,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
+import CalculadoraCIV from './CalculadoraCIV.vue'
+import { usePais } from '../composables/usePais.js'
 import {
   calcularProduto, calcularDias, getIRAliquota,
   formatRS, formatDate, MODALIDADES,
@@ -906,6 +909,7 @@ import MathFormula from '../components/MathFormula.vue'
 import { useMathJax } from '../composables/useMathJax.js'
 
 useMathJax()
+const { isCIV } = usePais()
 
 const amanha = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
 const umAno  = new Date(Date.now() + 366 * 86400000).toISOString().slice(0, 10)

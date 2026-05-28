@@ -42,44 +42,69 @@ app.post('/api/parametros', (req, res) => {
   res.json({ ok: true })
 })
 
-// ── Produtos ──────────────────────────────────────────────────────────────────
+// ── Produtos / Produits (multi-pays) ─────────────────────────────────────────
+// ?pais=BR  → produtos.json  (chave "produtos")
+// ?pais=CIV → produits_civ.json (chave "produits")
+
+function resolveArquivo(pais) {
+  return pais === 'CIV' ? 'produits_civ.json' : 'produtos.json'
+}
+function resolveChave(pais) {
+  return pais === 'CIV' ? 'produits' : 'produtos'
+}
+
 app.get('/api/produtos', (req, res) => {
-  const data = readJSON('produtos.json') || { produtos: [] }
-  res.json(data.produtos)
+  const pais  = req.query.pais || 'BR'
+  const arq   = resolveArquivo(pais)
+  const chave = resolveChave(pais)
+  const data  = readJSON(arq) || { [chave]: [] }
+  res.json(data[chave] || [])
 })
 
 app.post('/api/produtos', (req, res) => {
-  const data = readJSON('produtos.json') || { produtos: [] }
-  const produto = { ...req.body, id: Date.now().toString() }
-  data.produtos.push(produto)
-  writeJSON('produtos.json', data)
-  res.json(produto)
+  const pais  = req.query.pais || 'BR'
+  const arq   = resolveArquivo(pais)
+  const chave = resolveChave(pais)
+  const data  = readJSON(arq) || { [chave]: [] }
+  const item  = { ...req.body, id: Date.now().toString() }
+  data[chave].push(item)
+  writeJSON(arq, data)
+  res.json(item)
 })
 
 app.put('/api/produtos/:id', (req, res) => {
-  const data = readJSON('produtos.json') || { produtos: [] }
-  const idx = data.produtos.findIndex(p => p.id === req.params.id)
-  if (idx === -1) return res.status(404).json({ error: 'Não encontrado' })
-  data.produtos[idx] = { ...data.produtos[idx], ...req.body, id: req.params.id }
-  writeJSON('produtos.json', data)
-  res.json(data.produtos[idx])
+  const pais  = req.query.pais || 'BR'
+  const arq   = resolveArquivo(pais)
+  const chave = resolveChave(pais)
+  const data  = readJSON(arq) || { [chave]: [] }
+  const idx   = data[chave].findIndex(p => p.id === req.params.id)
+  if (idx === -1) return res.status(404).json({ error: 'Not found' })
+  data[chave][idx] = { ...data[chave][idx], ...req.body, id: req.params.id }
+  writeJSON(arq, data)
+  res.json(data[chave][idx])
 })
 
 app.delete('/api/produtos/:id', (req, res) => {
-  const data = readJSON('produtos.json') || { produtos: [] }
-  data.produtos = data.produtos.filter(p => p.id !== req.params.id)
-  writeJSON('produtos.json', data)
+  const pais  = req.query.pais || 'BR'
+  const arq   = resolveArquivo(pais)
+  const chave = resolveChave(pais)
+  const data  = readJSON(arq) || { [chave]: [] }
+  data[chave] = data[chave].filter(p => p.id !== req.params.id)
+  writeJSON(arq, data)
   res.json({ ok: true })
 })
 
 app.post('/api/produtos/:id/confirmar', (req, res) => {
-  const data = readJSON('produtos.json') || { produtos: [] }
-  const produto = data.produtos.find(p => p.id === req.params.id)
-  if (!produto) return res.status(404).json({ error: 'Não encontrado' })
-  produto.confirmacoes = (produto.confirmacoes || 0) + 1
-  produto.ultima_confirmacao = new Date().toISOString().slice(0, 10)
-  writeJSON('produtos.json', data)
-  res.json({ confirmacoes: produto.confirmacoes, ultima_confirmacao: produto.ultima_confirmacao })
+  const pais  = req.query.pais || 'BR'
+  const arq   = resolveArquivo(pais)
+  const chave = resolveChave(pais)
+  const data  = readJSON(arq) || { [chave]: [] }
+  const item  = data[chave].find(p => p.id === req.params.id)
+  if (!item) return res.status(404).json({ error: 'Not found' })
+  item.confirmacoes = (item.confirmacoes || item.confirmations || 0) + 1
+  item.ultima_confirmacao = item.derniere_confirmation = new Date().toISOString().slice(0, 10)
+  writeJSON(arq, data)
+  res.json({ confirmacoes: item.confirmacoes, ultima_confirmacao: item.ultima_confirmacao })
 })
 
 app.listen(PORT, () => console.log(`API rodando em http://localhost:${PORT}`))
