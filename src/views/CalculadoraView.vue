@@ -1212,6 +1212,149 @@
         </div>
       </div>
 
+      <!-- ══ ANÁLISE DE ESTRATÉGIAS A–I ══ -->
+      <div v-if="cenariosAI.length" class="space-y-6 border-t border-gray-800 pt-8">
+
+        <!-- Cabeçalho da seção -->
+        <div class="flex flex-wrap items-center gap-3">
+          <h3 class="text-lg font-bold text-white">Análise de Estratégias</h3>
+          <span class="text-xs text-gray-500 bg-gray-800 px-2.5 py-1 rounded-full font-mono">Cenários A – I</span>
+          <span v-if="params.retiradaMensal > 0" class="badge-yellow">Com retirada mensal</span>
+          <span v-else class="badge-green">Sem retirada mensal</span>
+        </div>
+
+        <!-- Banner do vencedor -->
+        <div v-if="melhorAI" class="bg-gradient-to-r from-green-900/40 to-gray-900/60 border border-green-700 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="text-4xl shrink-0">{{ melhorAI.icone }}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-green-400 text-xs font-semibold uppercase tracking-widest mb-0.5">✓ Melhor estratégia para o seu perfil</p>
+            <p class="text-xl font-black text-white">Cenário {{ melhorAI.id }} — {{ melhorAI.label }}</p>
+            <p class="text-gray-300 text-sm mt-1">{{ melhorAI.desc }}</p>
+            <div v-if="melhorAI.produto" class="mt-2 text-xs text-gray-400">
+              Produto vinculado:
+              <span class="text-green-300 font-medium">{{ melhorAI.produto.produto.nome }}</span>
+              · Retorno líquido:
+              <span class="text-green-400 font-bold">{{ (melhorAI.produto.calc.iLiqAnual * 100).toFixed(2) }}% a.a.</span>
+              · Valor final: <span class="text-green-400 font-bold">{{ formatRS(melhorAI.produto.calc.valorFinal) }}</span>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-3xl font-black text-green-400">{{ melhorAI.scr.toFixed(1) }}</p>
+            <p class="text-xs text-gray-500">/ 10</p>
+          </div>
+        </div>
+
+        <!-- Grade 3×3 dos 9 cenários -->
+        <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div v-for="(s, idx) in cenariosAI" :key="s.id"
+               class="card space-y-3"
+               :class="idx === 0 ? 'border-green-700' : ''">
+
+            <!-- Header do card -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl leading-none">{{ s.icone }}</span>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-white font-semibold text-sm leading-tight">Cenário {{ s.id }}</p>
+                    <span v-if="idx === 0" class="text-[10px] bg-green-900/60 text-green-400 border border-green-800 px-1.5 py-0.5 rounded-full font-semibold">🏆</span>
+                  </div>
+                  <p class="text-gray-400 text-xs">{{ s.label }}</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-lg font-black leading-none" :class="idx === 0 ? 'text-green-400' : 'text-gray-300'">{{ s.scr.toFixed(1) }}</span>
+                <span class="text-gray-600 text-xs">/10</span>
+              </div>
+            </div>
+
+            <!-- Barras de score -->
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-[62px] text-gray-500 shrink-0 text-[11px]">Liquidez</span>
+                <div class="flex-1 bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                  <div class="h-full bg-blue-500 rounded-full" :style="pctBar(s.lAdj)"></div>
+                </div>
+                <span class="w-4 text-right text-gray-400 tabular-nums">{{ s.lAdj }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-[62px] text-gray-500 shrink-0 text-[11px]">Segurança</span>
+                <div class="flex-1 bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                  <div class="h-full bg-green-500 rounded-full" :style="pctBar(s.seg)"></div>
+                </div>
+                <span class="w-4 text-right text-gray-400 tabular-nums">{{ s.seg }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-[62px] text-gray-500 shrink-0 text-[11px]">Retorno</span>
+                <div class="flex-1 bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                  <div class="h-full bg-amber-500 rounded-full" :style="pctBar(s.ret)"></div>
+                </div>
+                <span class="w-4 text-right text-gray-400 tabular-nums">{{ s.ret }}</span>
+              </div>
+            </div>
+
+            <!-- Produto vinculado -->
+            <div v-if="s.produto" class="border-t border-gray-800 pt-2 text-xs">
+              <span class="text-gray-300 truncate block">{{ s.produto.produto.nome }}</span>
+              <span class="text-green-400">{{ (s.produto.calc.iLiqAnual * 100).toFixed(2) }}% a.a. liq.</span>
+            </div>
+            <div v-else class="border-t border-gray-800 pt-2 text-xs text-gray-600 italic">
+              Sem produto correspondente na lista
+            </div>
+
+            <!-- Nota de alerta -->
+            <div v-if="s.nota" class="text-xs text-yellow-300/80 bg-yellow-900/20 rounded-lg px-2.5 py-1.5 border border-yellow-800/30 leading-snug">
+              {{ s.nota }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Critério de peso -->
+        <p class="text-xs text-gray-600 bg-gray-900/50 rounded-xl px-4 py-2.5 border border-gray-800">
+          <strong class="text-gray-400">Critério de pontuação:</strong>
+          <span v-if="params.retiradaMensal > 0"> Liquidez 40% · Segurança 30% · Retorno 30% — pesos ajustados pela necessidade de retirada mensal de {{ formatRS(params.retiradaMensal) }}.</span>
+          <span v-else> Segurança 35% · Retorno 50% · Liquidez 15% — pesos para maximização de retorno sem necessidade de saques.</span>
+        </p>
+
+        <!-- Portfólios Híbridos -->
+        <div class="space-y-4">
+          <h4 class="font-semibold text-white flex items-center gap-2">
+            <span>💼</span> Sugestões de portfólio híbrido
+          </h4>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div v-for="pf in portfoliosHibridos" :key="pf.titulo" class="card space-y-4">
+              <!-- Header -->
+              <div class="flex items-start gap-3">
+                <span class="text-2xl leading-none shrink-0">{{ pf.icone }}</span>
+                <div>
+                  <p class="text-white font-semibold text-sm">{{ pf.titulo }}</p>
+                  <p class="text-gray-400 text-xs leading-snug mt-0.5">{{ pf.desc }}</p>
+                </div>
+              </div>
+              <!-- Barra de composição -->
+              <div class="h-3 rounded-full overflow-hidden flex">
+                <div
+                  v-for="f in pf.fatias" :key="f.label"
+                  :class="f.cor"
+                  :style="`width:${f.pct}%`"
+                  :title="`${f.label} — ${f.pct}%`"
+                  class="h-full first:rounded-l-full last:rounded-r-full"
+                ></div>
+              </div>
+              <!-- Legenda -->
+              <div class="space-y-1.5">
+                <div v-for="f in pf.fatias" :key="f.label" class="flex items-center gap-2 text-xs">
+                  <span :class="f.cor" class="w-2.5 h-2.5 rounded-sm shrink-0"></span>
+                  <span class="text-gray-200 font-medium">{{ f.label }}</span>
+                  <span class="text-gray-500 ml-auto text-right">{{ f.desc }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
       <!-- Rodapé -->
       <div class="text-xs text-gray-600 border-t border-gray-800 pt-6 space-y-1">
         <p v-if="nomeCompleto">Investidor: {{ nomeCompleto }}{{ cliente.email ? ' · ' + cliente.email : '' }}</p>
@@ -1841,6 +1984,200 @@ function salvarParams() {
 }
 
 function imprimir() { window.print() }
+
+// ─── Análise de Estratégias A–I ─────────────────────────────────────────────
+function pctBar(n) {
+  return `width:${Math.max(0, Math.min(100, Math.round(n * 10)))}%`
+}
+
+const cenariosAI = computed(() => {
+  if (!resultados.value.length) return []
+  const P       = params.value.valorInvestido || 100_000
+  const ret     = params.value.retiradaMensal || 0
+  const dias    = Math.max(30, prazoSolicitado.value || 365)
+  const withRet = ret > 0
+
+  const all  = resultados.value
+  const byC  = (c) => all.filter(r => (r.produto.criterio_resgate || 'vencimento') === c)
+  const byM  = (m) => all.filter(r => r.produto.modalidade === m)
+  const best = (arr) => [...arr].sort((a, b) => b.calc.iLiqAnual - a.calc.iLiqAnual)[0]
+
+  const bLiq    = best(all.filter(r => ['liquidez_diaria','tesouro_selic'].includes(r.produto.criterio_resgate || '')))
+  const bSelic  = best(byC('tesouro_selic'))
+  const bIPCA   = best(byM('IPCA'))
+  const bPre    = best(byM('PRE'))
+  const bSecund = best(byC('mercado_secundario'))
+  const bCarenc = best(all.filter(r => (r.produto.criterio_resgate||'').startsWith('carencia_')))
+  const bVenc   = best(byC('vencimento'))
+  const bIsento = best(all.filter(r => r.produto.isento_ir))
+
+  const fgcAdj  = P <= 250_000 ? 0 : -2
+
+  const rets  = all.map(r => r.calc.iLiqAnual).filter(Boolean)
+  const maxR  = rets.length ? Math.max(...rets) : 0.12
+  const minR  = rets.length ? Math.min(...rets) : 0.06
+  const rScore = (v) => v == null ? 3 : Math.round(((v - minR) / ((maxR - minR) || 0.01)) * 10)
+
+  const defs = [
+    {
+      id: 'A', icone: '💧', label: 'Liquidez diária',
+      desc: 'CDB com liquidez diária — saque quando quiser, sem haircut.',
+      produto: bLiq,
+      liq: 10, seg: Math.min(10, 8 + fgcAdj),
+      ret: rScore(bLiq?.calc?.iLiqAnual),
+      ok: true,
+      nota: !bLiq ? '⚠ Sem produto com liquidez diária disponível.' : null,
+    },
+    {
+      id: 'B', icone: '📉', label: 'Mercado secundário',
+      desc: 'Liquidez via B3 — possível haircut de 1–5% no resgate antecipado.',
+      produto: bSecund,
+      liq: 5, seg: Math.min(10, 6 + fgcAdj),
+      ret: rScore(bSecund?.calc?.iLiqAnual),
+      ok: !withRet,
+      nota: withRet ? '⚠ Não recomendado para retiradas mensais regulares.' :
+             !bSecund ? '⚠ Sem produto no mercado secundário.' : null,
+    },
+    {
+      id: 'C', icone: '✅', label: 'Saque único (caixa)',
+      desc: 'Resgate total em liquidez diária — cenário ideal de saída programada.',
+      produto: bLiq,
+      liq: 10, seg: Math.min(10, 8 + fgcAdj),
+      ret: rScore(bLiq?.calc?.iLiqAnual),
+      ok: !withRet,
+      nota: withRet ? 'Ideal para saída única, não para retiradas mensais.' : null,
+    },
+    {
+      id: 'D', icone: '🔒', label: 'Capital imobilizado',
+      desc: 'CDB só no vencimento — máximo retorno, zero liquidez antecipada.',
+      produto: bVenc,
+      liq: 0, seg: Math.min(10, 7 + fgcAdj),
+      ret: rScore(bVenc?.calc?.iLiqAnual),
+      ok: !withRet && dias >= 365,
+      nota: withRet ? '✗ Incompatível com retiradas mensais.' :
+             dias < 365 ? '⚠ Recomendado para prazos acima de 1 ano.' :
+             !bVenc ? '⚠ Sem produto com vencimento fixo.' : null,
+    },
+    {
+      id: 'E', icone: '🔄', label: 'Renda mensal sustentável',
+      desc: 'LCI/LCA isento + CDB diário — renda sem corroer o principal.',
+      produto: bIsento || bCarenc,
+      liq: 7, seg: Math.min(10, 8 + fgcAdj),
+      ret: rScore((bIsento || bCarenc)?.calc?.iLiqAnual),
+      ok: true,
+      nota: !(bIsento || bCarenc) ? '⚠ Sem LCI/LCA disponível na lista.' : null,
+    },
+    {
+      id: 'F', icone: '🏛️', label: 'Tesouro Selic',
+      desc: 'Máxima segurança + liquidez D+1. Ideal para reserva de emergência.',
+      produto: bSelic,
+      liq: 10, seg: 10,
+      ret: rScore(bSelic?.calc?.iLiqAnual),
+      ok: true,
+      nota: !bSelic ? '⚠ Tesouro Selic não encontrado na lista.' : null,
+    },
+    {
+      id: 'G', icone: '📊', label: 'Tesouro IPCA+',
+      desc: 'Proteção real contra inflação. Ideal para capital de longo prazo.',
+      produto: bIPCA,
+      liq: 7, seg: 9,
+      ret: rScore(bIPCA?.calc?.iLiqAnual),
+      ok: !withRet && dias >= 365,
+      nota: withRet ? '⚠ MtM: resgate antes do vencimento pode gerar perda.' :
+             dias < 365 ? '⚠ Recomendado para prazos acima de 1 ano.' :
+             !bIPCA ? '⚠ Tesouro IPCA+ não encontrado.' : null,
+    },
+    {
+      id: 'H', icone: '📌', label: 'Tesouro Pré-fixado',
+      desc: 'Taxa nominal travada. Ideal se Selic estiver em trajetória de queda.',
+      produto: bPre,
+      liq: 7, seg: 9,
+      ret: rScore(bPre?.calc?.iLiqAnual),
+      ok: !withRet && dias >= 365,
+      nota: withRet ? '⚠ MtM: risco de perda se juros subirem.' :
+             dias < 365 ? '⚠ Melhor para prazos longos.' :
+             !bPre ? '⚠ Tesouro Pré-fixado não encontrado.' : null,
+    },
+    {
+      id: 'I', icone: '⚡', label: 'FGC + Mercado Secundário',
+      desc: 'Deságio (~130% CDI) em bancos médios + FGC fracionado por instituição.',
+      produto: bSecund || bVenc,
+      liq: 4, seg: Math.min(10, 7 + fgcAdj),
+      ret: 9,
+      ok: !withRet,
+      nota: P > 500_000 ? '⚠ Capital acima de R$500k — fracionar em 3+ emissores p/ FGC.' :
+             P > 250_000 ? '⚠ Fracionar entre 2 bancos para cobertura FGC total.' :
+             withRet ? '⚠ Liquidez limitada — evitar como fonte de retiradas.' : null,
+    },
+  ]
+
+  const wL = withRet ? 0.40 : 0.15
+  const wS = withRet ? 0.30 : 0.35
+  const wR = 1 - wL - wS
+
+  return defs.map(s => {
+    const lAdj = (withRet && !s.ok) ? Math.max(0, s.liq - 4) : s.liq
+    const scr  = +(wL * lAdj + wS * s.seg + wR * s.ret).toFixed(1)
+    return { ...s, lAdj, scr }
+  }).sort((a, b) => b.scr - a.scr)
+})
+
+const melhorAI = computed(() => cenariosAI.value[0] || null)
+
+const portfoliosHibridos = computed(() => {
+  const P   = params.value.valorInvestido || 100_000
+  const ret = params.value.retiradaMensal || 0
+  const cxPct = P > 250_000 ? Math.round(Math.min(100_000, P * 0.17) / P * 100) : 50
+  const cxVal  = Math.round(P * cxPct / 100)
+  return [
+    {
+      icone: '🛡️', titulo: 'Conservador',
+      desc: 'Máxima segurança e liquidez total. Ideal para reserva de emergência.',
+      badge: 'badge-indigo',
+      fatias: [
+        { pct: 60, cor: 'bg-indigo-500', label: 'Tesouro Selic',       desc: 'Liquidez D+1 · risco zero' },
+        { pct: 40, cor: 'bg-green-500',  label: 'CDB 109% CDI diário', desc: 'FGC + liquidez diária' },
+      ],
+    },
+    {
+      icone: '⚖️', titulo: 'Equilibrado',
+      desc: 'Balanceia liquidez, isenção fiscal e proteção inflacionária.',
+      badge: 'badge-teal',
+      fatias: [
+        { pct: 40, cor: 'bg-green-500',  label: 'CDB liquidez diária', desc: 'Reserva tática · 40%' },
+        { pct: 35, cor: 'bg-teal-500',   label: 'LCI/LCA isenta',      desc: 'Sem IR · 35%' },
+        { pct: 25, cor: 'bg-purple-500', label: 'Tesouro IPCA+',       desc: 'Proteção real · 25%' },
+      ],
+    },
+    {
+      icone: ret > 0 ? '💸' : '⚡',
+      titulo: ret > 0 ? 'Otimizado p/ renda' : 'Estratégia I (avançada)',
+      desc: ret > 0
+        ? `Caixa líquido para saques (${formatRS(cxVal)}) + alto rendimento no restante com FGC fracionado.`
+        : 'Liquidez mínima + deságio em mercado secundário para máximo retorno.',
+      badge: 'badge-amber',
+      fatias: P > 250_000
+        ? [
+            { pct: cxPct,       cor: 'bg-blue-500',  label: 'Banco A (caixa)',    desc: `${formatRS(cxVal)} — diário` },
+            { pct: 100 - cxPct, cor: 'bg-amber-500', label: 'Bancos B+C (sec.)',  desc: `${formatRS(P - cxVal)} — ~130% CDI` },
+          ]
+        : [
+            { pct: 50, cor: 'bg-green-500',  label: 'CDB liquidez diária', desc: '50% — reserva + renda' },
+            { pct: 50, cor: 'bg-amber-500',  label: 'CDB alto rendimento', desc: '50% — máximo retorno' },
+          ],
+    },
+    {
+      icone: '📈', titulo: 'Anti-inflação',
+      desc: 'Proteção real total: combina liquidez com instrumentos indexados ao IPCA.',
+      badge: 'badge-purple',
+      fatias: [
+        { pct: 20, cor: 'bg-indigo-500',  label: 'Tesouro Selic',  desc: 'Liquidez · 20%' },
+        { pct: 45, cor: 'bg-emerald-500', label: 'LCA IPCA+',      desc: 'Isento · 45%' },
+        { pct: 35, cor: 'bg-purple-500',  label: 'Tesouro IPCA+',  desc: 'Proteção real · 35%' },
+      ],
+    },
+  ]
+})
 
 onMounted(() => {
   buscarTaxasBCB()
